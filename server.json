@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.meridian4pm/meridian",
-  "title": "Meridian",
-  "description": "Project management (PMO) data for AI: projects, risks, status reports, time tracking.",
-  "version": "1.0.0",
+  "title": "Meridian PMO",
+  "description": "PMO for agencies: projects, work items, sprints, risks, change requests, status reports, timesheets",
+  "version": "1.2.0",
   "websiteUrl": "https://www.meridian4pm.com/mcp-server",
   "repository": {
     "url": "https://github.com/meridian4pm/meridian-mcp",

@@ -109,6 +109,23 @@ overwrite a change made since you last looked. There are no tools that delete a 
 reject a change request, or move a work item to another project. (A file attached to a work item can be
 deleted by its uploader or an Admin or Scrum Master; the work item stays.)
 
+## Releases and the MCP Registry
+
+This server is listed in the official [MCP Registry](https://registry.modelcontextprotocol.io) as
+`com.meridian4pm/meridian`. Its version follows the Meridian app release that changed the MCP tools
+(for example 1.3.0 when Meridian 1.3 ships).
+
+To publish a new version:
+
+1. In one commit, set `version` in `server.json` to the release (and update `description`, at most
+   100 characters, if the tools changed), and update the tool list above.
+2. Tag that commit `v<version>` and push the tag. The **Publish to the MCP Registry** workflow checks
+   that the tag matches `server.json`, logs in with the meridian4pm.com DNS key and publishes.
+
+The workflow needs the repository secret `MCP_PRIVATE_KEY`: the Ed25519 key whose public half is
+the `v=MCPv1` TXT record on meridian4pm.com, stored as a 64-character hex seed. Published versions
+cannot be changed or deleted, only deprecated, so each tag publishes a new version.
+
 ## Security
 
 - Every request runs with your role and project access. If you cannot see something in Meridian,
