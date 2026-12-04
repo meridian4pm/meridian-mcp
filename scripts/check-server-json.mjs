@@ -10,7 +10,7 @@ if (typeof server.description !== 'string' || server.description.length === 0) e
 else if (server.description.length > 100) errors.push(`description is ${server.description.length} characters; the registry allows 100`);
 if (!/^\d+\.\d+\.\d+$/.test(server.version ?? '')) errors.push(`version must look like 1.2.3, got ${server.version}`);
 if (server.remotes?.[0]?.url !== 'https://www.meridian4pm.com/api/mcp') errors.push('remotes[0].url must be https://www.meridian4pm.com/api/mcp');
-if (/—/.test(JSON.stringify(server))) errors.push('server.json contains an em dash');
+if (JSON.stringify(server).includes(String.fromCharCode(0x2014))) errors.push('server.json contains an em dash');
 
 const expected = process.argv[2];
 if (expected && server.version !== expected) {
