@@ -1,8 +1,9 @@
 # Meridian MCP server
 
 Connect your AI tool to [Meridian](https://www.meridian4pm.com), the project management office (PMO)
-workspace. Ask Claude, ChatGPT, Cursor or any MCP client about your projects, risks, status reports,
-stakeholders and time, and let it log time or save a status report for you.
+workspace. Ask Claude, ChatGPT, Grok Build (formerly Cursor), Codex, Gemini CLI, Pi, Hermes Agent or any
+MCP client about your projects, work items, risks, requirements, status reports, stakeholders and time,
+and let it log time, update work items or save a status report for you.
 
 This is a hosted (remote) server. There is nothing to install or run.
 
@@ -15,68 +16,98 @@ Use the `www` address exactly as shown. Full setup guide for each client:
 
 ## Before you connect
 
-- **A paid plan.** The MCP server is part of the Professional, Team and Enterprise plans.
+- **A paid plan.** The MCP server is part of the Professional, Business and Enterprise plans.
 - **An admin turns it on** under Settings, Integrations. Writes are a separate switch, off until an
   admin allows them.
-- **Your role sets the limits.** Your AI tool acts as you. Viewers can read but never write. Guests
+- **Your role sets the limits.** Your AI tool acts as you. Viewers can read, and can send a problem
+  report to the Meridian team; they cannot change project data. Guests
   cannot connect.
 
 ## Connect
 
 **OAuth (recommended).** Add a remote MCP server (Streamable HTTP) with the address above. Your
-client opens Meridian in the browser, you sign in, and you approve the connection. Every app is
-offered the same access: everything your role and your organization allow, with the write
-permissions ticked by default. You can untick them.
+client opens Meridian in the browser, you sign in, and you approve the connection. Meridian supports
+dynamic client registration, so there is no client ID to copy. Every app is offered the same access:
+everything your role and your organization allow, with the write permissions ticked by default. You
+can untick them.
 
-Claude Code:
+The steps below follow each vendor's own documentation, checked on 2026-12-04. Only the Claude Code
+steps have been run end to end against Meridian. Menus change, so the
+[setup page](https://www.meridian4pm.com/mcp-server) links each vendor's current docs.
 
-```
-claude mcp add --transport http --scope user meridian https://www.meridian4pm.com/api/mcp
-```
+| App | How to add Meridian | Sign in |
+| --- | --- | --- |
+| Claude.ai and Claude Desktop | Customize, Connectors, Add, Add custom connector, paste the address | Choose to sign in |
+| ChatGPT (web; Business, Enterprise, Edu) | Plugins, +, Add custom MCP server, paste the address, choose OAuth | Prompted on create |
+| Claude Code (verified 2026-10-14) | `claude mcp add --transport http meridian https://www.meridian4pm.com/api/mcp` | `/mcp`, Authenticate |
+| Grok Build (formerly Cursor), terminal | `grok mcp add --transport http meridian https://www.meridian4pm.com/api/mcp` | Browser on first use, or `/mcps` |
+| Grok Build (formerly Cursor), desktop app | `~/.cursor/mcp.json`: `{"mcpServers": {"meridian": {"url": "https://www.meridian4pm.com/api/mcp"}}}` | Browser on first use |
+| Codex CLI | `~/.codex/config.toml`: `[mcp_servers.meridian]` with `url = "https://www.meridian4pm.com/api/mcp"` | `codex mcp login meridian` |
+| Gemini CLI | `~/.gemini/settings.json`: `{"mcpServers": {"meridian": {"httpUrl": "https://www.meridian4pm.com/api/mcp"}}}` | `/mcp auth meridian` |
+| VS Code with GitHub Copilot | Chat: Open Customizations, MCP Servers, Add Server, HTTP, paste the address | Authenticate when asked |
+| Pi (0.99 and later) | `~/.pi/agent/mcp.json`: `{"mcpServers": {"meridian": {"url": "https://www.meridian4pm.com/api/mcp"}}}` | `pi mcp login meridian` |
+| Hermes Agent | `hermes mcp add meridian --url https://www.meridian4pm.com/api/mcp --auth oauth` | Starts automatically |
+| Amp | `amp mcp add meridian https://www.meridian4pm.com/api/mcp` | Browser on next start |
+| Devin Desktop (formerly Windsurf) | `devin mcp add meridian https://www.meridian4pm.com/api/mcp` | `devin mcp login meridian` |
+| Factory Droid | `droid mcp add meridian https://www.meridian4pm.com/api/mcp --type http` | `/mcp` or `droid mcp auth` |
+| OpenCode | `opencode mcp add meridian --url https://www.meridian4pm.com/api/mcp` | `/mcps` |
+| goose | `goose configure`, Add Extension, Remote Extension (Streamable HTTP) | Prompted |
+| Kiro, Warp, Zed, Kilo Code, Cline CLI | See the [setup page](https://www.meridian4pm.com/mcp-server) | OAuth |
 
-Cursor, VS Code and similar clients (`mcp.json`):
-
-```json
-{
-  "servers": {
-    "meridian": { "type": "http", "url": "https://www.meridian4pm.com/api/mcp" }
-  }
-}
-```
-
-**Personal access token.** For a client without OAuth, create a token in Meridian under Settings,
-Integrations and send it as a header:
+**Personal access token.** For a client without OAuth (GitHub Copilot CLI, LM Studio, the Cline
+editor extension), create a token in Meridian under Settings, Integrations and send it as a header:
 
 ```
 Authorization: Bearer <your token>
 ```
 
+Not supported yet: JetBrains AI Assistant (its docs show no sign-in or header option for remote
+servers). Cursor is now Grok Build: an existing Cursor `mcp.json` entry keeps working.
+
 ## Tools
 
-Read (scope `read:core`):
+98 tools. Read tools use the `read:core` scope. Some groups appear only when that part of Meridian is
+switched on for your organization (work items, requirements, code mode, earned value).
 
-| Area | Tools |
-| --- | --- |
-| Projects and milestones | `list_projects`, `get_project`, `list_milestones` |
-| Risks and change requests | `get_risk_register`, `list_change_requests` |
-| Status reports | `get_status_report`, `get_status_report_context` (Admins and Scrum Masters) |
-| Your time | `list_time_entries`, `get_timesheet_summary`, `list_time_projects`, `list_time_tags`, `get_active_timer` |
-| Team | `get_team_status` (Admins), `list_resources`, `get_my_access` |
-| Stakeholders | `list_stakeholders`, `get_stakeholder` |
-| Retrospectives | `list_retrospectives`, `get_retrospective`, `list_retro_action_items` |
-| Access matrix | `get_access_matrix`, `get_access_review_status`, `get_access_entry_history` |
+Read:
 
-Write (need the organization's writes switch):
-
-| Tool | Scope | Who |
+| Area | Tools | Who |
 | --- | --- | --- |
-| `create_time_entry`, `update_time_entry` | `write:time-tracking` | Admins, Scrum Masters, Members |
-| `start_timer`, `update_active_timer`, `stop_timer`, `discard_timer` | `write:time-tracking` | Admins, Scrum Masters, Members |
-| `create_status_report` | `write:status-reports` | Admins, Scrum Masters |
-| `report_meridian_issue` (send a bug report or feature request to the Meridian team) | `read:core` | Anyone who can connect |
+| Projects and milestones | `list_projects`, `get_project`, `list_milestones` | Every role that can connect |
+| Risks and change requests | `get_risk_register`, `list_change_requests` | Every role that can connect |
+| Status reports | `get_status_report` | Every role that can connect |
+| Your time | `list_time_entries`, `get_timesheet_summary`, `list_time_projects`, `list_time_tags` | Admins can also read time across the whole organization. |
+| Team status | `get_team_status` | Admins only. |
+| Team directory | `list_resources` | Every role that can connect |
+| Your dashboard | `get_my_dashboard` | Every role that can connect |
+| Who is away | `list_leave` | Every role that can connect |
+| Earned value | `get_evm_metrics` | Admins only, on the Team plan or higher, once earned value is switched on. |
+| My access | `get_my_access` | Every role that can connect |
+| Your running timer | `get_active_timer` | Every role that can connect |
+| Status report context | `get_status_report_context` | Admins and Scrum Masters. |
+| Stakeholders | `list_stakeholders`, `get_stakeholder` | Every role that can connect |
+| Retrospectives and action items | `list_retrospectives`, `get_retrospective`, `list_retro_action_items` | Every role that can connect |
+| Access matrix and reviews | `get_access_matrix`, `get_access_review_status`, `get_access_entry_history` | Every role that can connect |
+| Scripts across several lookups | `search_meridian_api`, `run_meridian_script` | Every role except Guests, with a standard read connection. Available only once Meridian switches it on. |
+| Work items | `list_work_items`, `get_work_item`, `search_work_items`, `list_work_item_states`, `list_saved_views`, `run_saved_view`, `list_comments`, `list_notifications`, `list_sprints`, `get_sprint_board`, `get_branch_name`, `get_work_item_prompt`, `list_my_work_items`, `list_attachments`, `get_attachment`, `list_work_item_activity` | When work items are switched on for your Meridian. |
+| Project members and labels | `list_project_members`, `list_labels`, `get_project_membership_report` | The project access report is for Admins only. |
+| Requirements | `list_responsibility_roles`, `list_requirements`, `get_requirement`, `get_traceability_matrix` | When requirements are switched on for your Meridian. Product roles need Products switched on. |
 
-Writes can be previewed first, a retry never creates a duplicate, and edits refuse to overwrite a
-change made since you last looked.
+Write (all need the organization's writes switch):
+
+| Area | Tools | Scope | Who |
+| --- | --- | --- | --- |
+| Log and edit your time | `create_time_entry`, `update_time_entry` | `write:time-tracking` | Admins, Scrum Masters and Members. Needs the writes switch. |
+| Run your timer | `start_timer`, `update_active_timer`, `stop_timer`, `discard_timer` | `write:time-tracking` | Admins, Scrum Masters and Members. Needs the writes switch. |
+| Save a status report | `create_status_report` | `write:status-reports` | Admins and Scrum Masters. Needs the writes switch. |
+| Feedback | `report_meridian_issue` | `read:core` | Every role except Guests, with a standard read connection. Needs the writes switch. |
+| Create and update work items | `create_work_item`, `update_work_item`, `archive_work_item`, `restore_work_item`, `add_link`, `remove_link`, `add_project_members`, `move_work_item`, `create_work_item_state`, `update_work_item_state`, `copy_work_item_states_from_project`, `add_sub_work_item`, `set_parent`, `add_relation`, `remove_relation`, `mark_duplicate`, `bulk_update_work_items`, `undo_bulk_update`, `add_comment`, `reply_to_comment`, `edit_own_comment`, `mark_notifications_read`, `subscribe_to_work_item`, `unsubscribe_from_work_item`, `complete_sprint`, `convert_to_work_item`, `upload_attachment`, `delete_attachment` | `write:work-items` | Admins, Scrum Masters and Members, when work items are switched on. Needs the writes switch. |
+| Requirements | `assign_responsibility_role`, `unassign_responsibility_role`, `create_requirement`, `update_requirement`, `add_requirement_link`, `remove_requirement_link`, `add_requirement_source`, `remove_requirement_source`, `pull_requirements`, `release_requirement`, `supersede_requirement` | `write:requirements` | Admins and Scrum Masters, when requirements are switched on. Needs the writes switch and the requirements permission. |
+
+Writes can be previewed first (`dryRun`), a retry never creates a duplicate, and edits refuse to
+overwrite a change made since you last looked. There are no tools that delete a saved record, approve or
+reject a change request, or move a work item to another project. (A file attached to a work item can be
+deleted by its uploader or an Admin or Scrum Master; the work item stays.)
 
 ## Security
 
