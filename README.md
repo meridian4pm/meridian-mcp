@@ -162,6 +162,11 @@ The workflow needs the repository secret `MCP_PRIVATE_KEY`: the Ed25519 key whos
 the `v=MCPv1` TXT record on meridian4pm.com, stored as a 64-character hex seed. Published versions
 cannot be changed or deleted, only deprecated, so each tag publishes a new version.
 
+Other directories that list this server:
+
+- [Glama](https://glama.ai/mcp/servers/meridian4pm/meridian-mcp) (imported from this repository and the
+  registry). `glama.json` names the GitHub accounts that may claim and maintain the listing.
+
 ## Security
 
 - Every request runs with your role and project access. If you cannot see something in Meridian,
